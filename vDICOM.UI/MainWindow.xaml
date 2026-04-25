@@ -4,30 +4,54 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:controls="using:vDICOM.UI.Controls"
     mc:Ignorable="d">
 
-    <NavigationView x:Name="NavView"
-                    IsSettingsVisible="False"
-                    IsBackButtonVisible="Collapsed"
-                    OpenPaneLength="180"
-                    SelectionChanged="NavView_SelectionChanged">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition x:Name="LogPanelRow" Height="200"/>
+        </Grid.RowDefinitions>
 
-        <NavigationView.MenuItems>
-            <NavigationViewItem Content="C-ECHO" Tag="EchoPage">
-                <NavigationViewItem.Icon>
-                    <FontIcon Glyph="&#xE8AC;"/>
-                </NavigationViewItem.Icon>
-            </NavigationViewItem>
-        </NavigationView.MenuItems>
+        <!-- ── Navigation shell ── -->
+        <NavigationView Grid.Row="0"
+                        x:Name="NavView"
+                        IsSettingsVisible="False"
+                        IsBackButtonVisible="Collapsed"
+                        OpenPaneLength="180"
+                        SelectionChanged="NavView_SelectionChanged">
 
-        <NavigationView.FooterMenuItems>
-            <NavigationViewItem Content="About" Tag="AboutPage">
-                <NavigationViewItem.Icon>
-                    <FontIcon Glyph="&#xE946;"/>
-                </NavigationViewItem.Icon>
-            </NavigationViewItem>
-        </NavigationView.FooterMenuItems>
+            <NavigationView.MenuItems>
+                <NavigationViewItem Content="C-ECHO" Tag="EchoPage">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE8AC;"/>
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.MenuItems>
 
-        <Frame x:Name="ContentFrame" Padding="0"/>
-    </NavigationView>
+            <NavigationView.PaneFooter>
+                <ToggleButton x:Name="LogToggle"
+                              IsChecked="True"
+                              Click="LogToggle_Click"
+                              Margin="8,0,8,8"
+                              HorizontalAlignment="Stretch">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE7BA;" FontSize="14"/>
+                        <TextBlock Text="Log Panel"/>
+                    </StackPanel>
+                </ToggleButton>
+            </NavigationView.PaneFooter>
+
+            <Frame x:Name="ContentFrame" Padding="0"/>
+        </NavigationView>
+
+        <!-- ── Log panel (UserControl to allow x:Bind with converters) ── -->
+        <Border Grid.Row="1"
+                x:Name="LogPanelBorder"
+                Background="{ThemeResource LayerFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                BorderThickness="0,1,0,0">
+            <controls:LogPanelControl x:Name="LogPanel"/>
+        </Border>
+    </Grid>
 </Window>

@@ -1,0 +1,132 @@
+<UserControl
+    x:Class="vDICOM.UI.Controls.LogPanelControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:models="using:vDICOM.UI.Models"
+    mc:Ignorable="d">
+
+    <Grid RowSpacing="0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="36"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Toolbar -->
+        <Grid Grid.Row="0"
+              Background="{ThemeResource LayerOnAcrylicFillColorDefaultBrush}"
+              Padding="12,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Column="0"
+                       Text="LOG"
+                       Style="{StaticResource CaptionTextBlockStyle}"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                       VerticalAlignment="Center"
+                       FontWeight="SemiBold"
+                       FontFamily="Consolas"
+                       Margin="0,0,16,0"/>
+
+            <!-- Min level selector -->
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Text="Level:"
+                           Style="{StaticResource CaptionTextBlockStyle}"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           VerticalAlignment="Center"/>
+                <ComboBox x:Name="MinLevelCombo"
+                          Height="28"
+                          FontSize="12"
+                          FontFamily="Consolas"
+                          SelectionChanged="MinLevelCombo_SelectionChanged">
+                    <ComboBoxItem Content="DBG" Tag="1" IsSelected="True"/>
+                    <ComboBoxItem Content="INF" Tag="2"/>
+                    <ComboBoxItem Content="WRN" Tag="3"/>
+                    <ComboBoxItem Content="ERR" Tag="4"/>
+                </ComboBox>
+            </StackPanel>
+
+            <!-- Action buttons -->
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                <ToggleButton x:Name="PauseBtn"
+                              Height="28"
+                              Click="PauseBtn_Click"
+                              ToolTipService.ToolTip="Pause log capture">
+                    <FontIcon Glyph="&#xE769;" FontSize="12"/>
+                </ToggleButton>
+                <Button Height="28"
+                        Click="ClearLog_Click"
+                        ToolTipService.ToolTip="Clear log">
+                    <FontIcon Glyph="&#xE74D;" FontSize="12"/>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Log entries list -->
+        <ListView Grid.Row="1"
+                  x:Name="LogListView"
+                  ItemsSource="{x:Bind ViewModel.Entries, Mode=OneWay}"
+                  SelectionMode="None"
+                  Padding="0"
+                  Background="Transparent">
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                    <Setter Property="Padding" Value="12,1"/>
+                    <Setter Property="MinHeight" Value="22"/>
+                </Style>
+            </ListView.ItemContainerStyle>
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="models:LogEntry">
+                    <Grid ColumnSpacing="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="88"/>
+                            <ColumnDefinition Width="32"/>
+                            <ColumnDefinition Width="100"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Timestamp -->
+                        <TextBlock Grid.Column="0"
+                                   Text="{x:Bind TimeDisplay}"
+                                   FontFamily="Consolas"
+                                   FontSize="11"
+                                   Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                   VerticalAlignment="Center"/>
+
+                        <!-- Level -->
+                        <TextBlock Grid.Column="1"
+                                   Text="{x:Bind LevelShort}"
+                                   FontFamily="Consolas"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"
+                                   Foreground="{x:Bind Level, Converter={StaticResource LogLevelToBrushConverter}}"
+                                   VerticalAlignment="Center"/>
+
+                        <!-- Source context -->
+                        <TextBlock Grid.Column="2"
+                                   Text="{x:Bind SourceContext}"
+                                   FontFamily="Consolas"
+                                   FontSize="11"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   TextTrimming="CharacterEllipsis"
+                                   VerticalAlignment="Center"/>
+
+                        <!-- Message -->
+                        <TextBlock Grid.Column="3"
+                                   Text="{x:Bind Message}"
+                                   FontFamily="Consolas"
+                                   FontSize="11"
+                                   Foreground="{x:Bind Level, Converter={StaticResource LogLevelToBrushConverter}}"
+                                   TextTrimming="CharacterEllipsis"
+                                   VerticalAlignment="Center"/>
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+    </Grid>
+</UserControl>

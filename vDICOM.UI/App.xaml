@@ -12,6 +12,7 @@
 
             <converters:BoolToStatusBrushConverter x:Key="BoolToStatusBrushConverter"/>
             <converters:CountToVisibilityConverter x:Key="CountToVisibilityConverter"/>
+            <converters:LogLevelToBrushConverter x:Key="LogLevelToBrushConverter"/>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

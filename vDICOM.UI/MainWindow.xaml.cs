@@ -1,6 +1,8 @@
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using vDICOM.UI.ViewModels;
 using vDICOM.UI.Views;
 using Windows.Graphics;
 
@@ -11,8 +13,13 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+
         Title = "vDICOM DIMSE Tester";
         SetInitialSize();
+
+        var logVM = App.Services.GetRequiredService<LogViewModel>();
+        logVM.Initialize(DispatcherQueue);
+        LogPanel.SetViewModel(logVM);
 
         NavView.SelectedItem = NavView.MenuItems[0];
         ContentFrame.Navigate(typeof(EchoPage));
@@ -22,7 +29,7 @@ public sealed partial class MainWindow : Window
     {
         if (AppWindow is not null)
         {
-            AppWindow.Resize(new SizeInt32(1100, 720));
+            AppWindow.Resize(new SizeInt32(1100, 800));
             AppWindow.SetPresenter(AppWindowPresenterKind.Overlapped);
         }
     }
@@ -39,5 +46,12 @@ public sealed partial class MainWindow : Window
 
         if (pageType is not null)
             ContentFrame.Navigate(pageType);
+    }
+
+    private void LogToggle_Click(object sender, RoutedEventArgs e)
+    {
+        var show = LogToggle.IsChecked == true;
+        LogPanelBorder.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        LogPanelRow.Height = show ? new GridLength(200) : new GridLength(0);
     }
 }
