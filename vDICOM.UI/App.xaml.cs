@@ -22,7 +22,9 @@ public partial class App : Application
             .AddLogging(b => b.AddSerilog(dispose: true))
             .AddSingleton(observableSink)
             .AddSingleton<ICEchoService, CEchoService>()
+            .AddSingleton<ICEchoScpService, CEchoScpService>()
             .AddTransient<EchoViewModel>()
+            .AddTransient<CEchoScpViewModel>()
             .AddSingleton<LogViewModel>()
             .BuildServiceProvider();
 

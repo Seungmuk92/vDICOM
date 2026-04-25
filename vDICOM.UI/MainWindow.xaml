@@ -22,9 +22,14 @@
                         SelectionChanged="NavView_SelectionChanged">
 
             <NavigationView.MenuItems>
-                <NavigationViewItem Content="C-ECHO" Tag="EchoPage">
+                <NavigationViewItem Content="C-ECHO SCU" Tag="EchoPage">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE8AC;"/>
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="C-ECHO SCP" Tag="CEchoScpPage">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE7EF;"/>
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
             </NavigationView.MenuItems>
