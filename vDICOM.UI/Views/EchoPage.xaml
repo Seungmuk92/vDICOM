@@ -1,0 +1,206 @@
+<Page
+    x:Class="vDICOM.UI.Views.EchoPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:models="using:vDICOM.UI.Models"
+    mc:Ignorable="d"
+    Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+
+    <Grid Margin="24,20,24,20" RowSpacing="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Page Header -->
+        <TextBlock Grid.Row="0"
+                   Text="C-ECHO"
+                   Style="{StaticResource TitleTextBlockStyle}"/>
+
+        <!-- Connection Settings Card -->
+        <Border Grid.Row="1"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="16">
+            <StackPanel Spacing="12">
+                <TextBlock Text="Connection"
+                           Style="{StaticResource BodyStrongTextBlockStyle}"/>
+
+                <Grid ColumnSpacing="12" RowSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="140"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBox Grid.Row="0" Grid.Column="0"
+                             Header="Host"
+                             PlaceholderText="192.168.1.10 or hostname"
+                             Text="{x:Bind ViewModel.Host, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <NumberBox Grid.Row="0" Grid.Column="1"
+                               Header="Port"
+                               Minimum="1" Maximum="65535"
+                               SpinButtonPlacementMode="Compact"
+                               Value="{x:Bind ViewModel.Port, Mode=TwoWay}"/>
+
+                    <TextBox Grid.Row="1" Grid.Column="0"
+                             Header="Called AE Title (Remote)"
+                             PlaceholderText="PACS"
+                             CharacterCasing="Upper"
+                             MaxLength="16"
+                             Text="{x:Bind ViewModel.CalledAeTitle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <TextBox Grid.Row="1" Grid.Column="1"
+                             Header="Calling AE Title (Local)"
+                             PlaceholderText="VDICOM-SCU"
+                             CharacterCasing="Upper"
+                             MaxLength="16"
+                             Text="{x:Bind ViewModel.CallingAeTitle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                </Grid>
+
+                <NumberBox Header="Timeout (seconds)"
+                           Minimum="1" Maximum="300"
+                           SpinButtonPlacementMode="Compact"
+                           HorizontalAlignment="Left"
+                           Width="160"
+                           Value="{x:Bind ViewModel.TimeoutSeconds, Mode=TwoWay}"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Action Row -->
+        <StackPanel Grid.Row="2"
+                    Orientation="Horizontal"
+                    Spacing="12"
+                    VerticalAlignment="Center">
+
+            <Button Command="{x:Bind ViewModel.SendEchoCommand}"
+                    Style="{StaticResource AccentButtonStyle}"
+                    MinWidth="140">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE8AC;" FontSize="14"/>
+                    <TextBlock Text="Send C-ECHO"/>
+                </StackPanel>
+            </Button>
+
+            <ProgressRing IsActive="{x:Bind ViewModel.IsBusy, Mode=OneWay}"
+                          Width="20" Height="20"/>
+
+            <TextBlock Text="{x:Bind ViewModel.StatusText, Mode=OneWay}"
+                       VerticalAlignment="Center"
+                       Style="{StaticResource BodyTextBlockStyle}"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+        </StackPanel>
+
+        <!-- Results Panel -->
+        <Grid Grid.Row="3" RowSpacing="8">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Results header -->
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0"
+                           Text="Results"
+                           Style="{StaticResource BodyStrongTextBlockStyle}"
+                           VerticalAlignment="Center"/>
+
+                <Button Grid.Column="1"
+                        Command="{x:Bind ViewModel.ClearLogCommand}"
+                        Style="{StaticResource SubtleButtonStyle}">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <FontIcon Glyph="&#xE74D;" FontSize="12"/>
+                        <TextBlock Text="Clear"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <!-- Log list -->
+            <Border Grid.Row="1"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+
+                <ListView ItemsSource="{x:Bind ViewModel.Log}"
+                          SelectionMode="None"
+                          Padding="0,4">
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            <Setter Property="Padding" Value="12,8"/>
+                        </Style>
+                    </ListView.ItemContainerStyle>
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="models:ActivityLogEntry">
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Status icon -->
+                                <FontIcon Grid.Column="0"
+                                          Glyph="{x:Bind StatusGlyph}"
+                                          FontSize="14"
+                                          Foreground="{x:Bind IsSuccess, Converter={StaticResource BoolToStatusBrushConverter}}"/>
+
+                                <!-- Timestamp -->
+                                <TextBlock Grid.Column="1"
+                                           Text="{x:Bind TimeDisplay}"
+                                           Style="{StaticResource CaptionTextBlockStyle}"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                           VerticalAlignment="Center"
+                                           FontFamily="Consolas"/>
+
+                                <!-- Target + Message -->
+                                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Bind Target}"
+                                               Style="{StaticResource BodyStrongTextBlockStyle}"
+                                               TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{x:Bind Message}"
+                                               Style="{StaticResource CaptionTextBlockStyle}"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+
+                                <!-- Elapsed -->
+                                <TextBlock Grid.Column="3"
+                                           Text="{x:Bind ElapsedDisplay}"
+                                           Style="{StaticResource CaptionTextBlockStyle}"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                           VerticalAlignment="Center"
+                                           FontFamily="Consolas"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+
+                    <ListView.Footer>
+                        <TextBlock Padding="12,8"
+                                   Text="No results yet. Enter a target and send C-ECHO."
+                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                   Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                   Visibility="{x:Bind ViewModel.Log.Count, Mode=OneWay, Converter={StaticResource CountToVisibilityConverter}}"/>
+                    </ListView.Footer>
+                </ListView>
+            </Border>
+        </Grid>
+    </Grid>
+</Page>
