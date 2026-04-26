@@ -40,8 +40,9 @@ public sealed partial class MainWindow : Window
 
         var pageType = (item.Tag as string) switch
         {
-            "EchoPage" => typeof(EchoPage),
+            "EchoPage"    => typeof(EchoPage),
             "CEchoScpPage" => typeof(CEchoScpPage),
+            "CFindPage"   => typeof(CFindPage),
             _ => null
         };
 

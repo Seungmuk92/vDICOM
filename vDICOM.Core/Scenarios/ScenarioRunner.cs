@@ -8,6 +8,7 @@ namespace vDICOM.Core.Scenarios;
 /// <summary>Executes a <see cref="ScenarioDefinition"/> step by step, collecting results.</summary>
 public sealed class ScenarioRunner(
     ICEchoService echoService,
+    ICFindService findService,
     ILogger<ScenarioRunner> logger)
 {
     public async Task<ScenarioReport> RunAsync(
@@ -51,6 +52,38 @@ public sealed class ScenarioRunner(
         step.Type.ToUpperInvariant() switch
         {
             "C-ECHO" => echoService.EchoAsync(target, ct),
+            "C-FIND" => ExecuteCFindStepAsync(step, target, ct),
             _ => Task.FromResult(DimseResult.Error($"Unknown step type: {step.Type}", TimeSpan.Zero))
         };
+
+    private async Task<DimseResult> ExecuteCFindStepAsync(ScenarioStep step, DicomTarget target, CancellationToken ct)
+    {
+        var query = new CFindQuery
+        {
+            Level = step.Level,
+            PatientId = step.Query?.GetValueOrDefault("PatientID") ?? "",
+            PatientName = step.Query?.GetValueOrDefault("PatientName") ?? "",
+            StudyDate = step.Query?.GetValueOrDefault("StudyDate") ?? "",
+            AccessionNumber = step.Query?.GetValueOrDefault("AccessionNumber") ?? "",
+            StudyInstanceUid = step.Query?.GetValueOrDefault("StudyInstanceUID") ?? "",
+            SeriesInstanceUid = step.Query?.GetValueOrDefault("SeriesInstanceUID") ?? "",
+            Modality = step.Query?.GetValueOrDefault("Modality") ?? ""
+        };
+
+        var findResult = await findService.FindAsync(target, query, ct);
+
+        if (findResult.IsSuccess && step.Expect is { } expect)
+        {
+            if (findResult.ResultCount < expect.MinResults)
+                return DimseResult.Error(
+                    $"C-FIND returned {findResult.ResultCount} result(s); expected at least {expect.MinResults}",
+                    findResult.Elapsed);
+            if (expect.MaxResults.HasValue && findResult.ResultCount > expect.MaxResults.Value)
+                return DimseResult.Error(
+                    $"C-FIND returned {findResult.ResultCount} result(s); expected at most {expect.MaxResults.Value}",
+                    findResult.Elapsed);
+        }
+
+        return findResult.ToDimseResult();
+    }
 }

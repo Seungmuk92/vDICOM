@@ -23,8 +23,10 @@ public partial class App : Application
             .AddSingleton(observableSink)
             .AddSingleton<ICEchoService, CEchoService>()
             .AddSingleton<ICEchoScpService, CEchoScpService>()
+            .AddSingleton<ICFindService, CFindService>()
             .AddTransient<EchoViewModel>()
             .AddTransient<CEchoScpViewModel>()
+            .AddTransient<CFindViewModel>()
             .AddSingleton<LogViewModel>()
             .BuildServiceProvider();
 

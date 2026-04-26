@@ -15,8 +15,8 @@ public class ScenarioRunnerTests
         CalledAeTitle = "PACS", CallingAeTitle = "SCU"
     };
 
-    private static ScenarioRunner BuildRunner(ICEchoService echoService) =>
-        new(echoService, NullLogger<ScenarioRunner>.Instance);
+    private static ScenarioRunner BuildRunner(ICEchoService echoService, ICFindService? findService = null) =>
+        new(echoService, findService ?? new Mock<ICFindService>().Object, NullLogger<ScenarioRunner>.Instance);
 
     [Fact]
     public async Task RunAsync_AllStepsPass_ReportIsSuccess()
